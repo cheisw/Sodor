@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" id="metaTheme" content="#1f4d3d"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Sodor"/>
+<link rel="manifest" href="manifest.json"/>
+<title>Sodor Branch Line</title>
+<style>
+:root{
+  --pg:#f1e7d0;--ink:#241c12;--dark:#0d0b08;
+  --red:#a8322d;--trim:#b8863b;--triml:#d8ad6d;
+  --liv:#1f4d3d;--livd:#142f26;--cta:#a8322d;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--pg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── HEADER ── */
+header{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;
+  background:var(--liv);border-bottom:3px solid var(--trim);
+}
+.brand{display:flex;align-items:center;gap:.55rem;color:var(--pg);min-width:0;}
+.brand .mk{font-size:1.3rem;flex:0 0 auto;}
+.brand h1{font-family:Georgia,serif;font-size:clamp(.88rem,2.2vw,1.25rem);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.brand .sub{font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--triml);display:block;}
+.hdr-r{display:flex;gap:.35rem;flex:0 0 auto;}
+.icon-btn{background:transparent;border:2px solid var(--trim);color:var(--pg);border-radius:999px;width:2.2rem;height:2.2rem;font-size:.95rem;cursor:pointer;line-height:1;}
+.icon-btn:focus-visible{outline:3px solid var(--red);outline-offset:2px;}
+
+/* ── MAIN ── */
+#main{flex:1 1 auto;position:relative;overflow:hidden;}
+.screen{position:absolute;inset:0;overflow:auto;}
+.hidden{display:none!important;}
+
+/* ── CHANNEL HOME ── */
+#channelScreen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1rem;padding:1.4rem;background:var(--pg);
+}
+.board{
+  background:var(--livd);border:3px solid var(--trim);border-radius:10px;
+  padding:1.1rem 1.4rem;width:100%;max-width:21rem;color:var(--pg);
+  animation:flicker 800ms ease-out both;
+}
+@keyframes flicker{0%{opacity:0}14%{opacity:1}20%{opacity:.1}28%{opacity:1}36%{opacity:.3}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.board{animation:none}}
+.board .eye{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--triml);margin-bottom:.3rem;}
+.board h2{font-family:Georgia,serif;font-size:clamp(1.05rem,3.8vw,1.45rem);margin-bottom:.1rem;}
+.board .rt{font-size:.76rem;color:var(--triml);line-height:1.4;margin-bottom:.85rem;}
+.btn-go{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;background:var(--cta);color:var(--pg);border:none;border-radius:8px;padding:.72rem;font-weight:700;font-size:clamp(.88rem,2.6vw,1rem);cursor:pointer;}
+.btn-go:hover{filter:brightness(.88);}
+.btn-go:disabled{opacity:.4;cursor:not-allowed;}
+.hint{max-width:23rem;text-align:center;font-size:.78rem;opacity:.6;line-height:1.55;}
+#lockBtn{background:transparent;border:1px dashed rgba(36,28,18,.35);color:var(--ink);opacity:.4;padding:.32rem .65rem;border-radius:6px;font-size:.72rem;cursor:pointer;transition:opacity .2s;}
+#lockBtn:hover{opacity:.75;}
+
+/* ── PLAYER ── */
+#playerScreen{background:var(--dark);display:flex;flex-direction:column;}
+#playerStage{flex:1 1 auto;position:relative;}
+#playerHost{position:absolute;inset:0;}
+#playerHost iframe{width:100%;height:100%;border:0;}
+#playerBar{
+  flex:0 0 auto;background:rgba(13,11,8,.92);color:var(--pg);
+  padding:.38rem .65rem calc(.38rem + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:.18rem;
+}
+.pb-row{display:flex;align-items:center;justify-content:space-between;gap:.45rem;}
+.pill{font-size:.66rem;letter-spacing:.05em;display:flex;align-items:center;gap:.3rem;}
+.dot{color:var(--red);}
+.bar-acts{display:flex;gap:.3rem;}
+.bar-acts button{background:transparent;border:1px solid var(--trim);color:var(--pg);border-radius:5px;padding:.2rem .45rem;font-size:.8rem;cursor:pointer;}
+#nowBar{font-size:.68rem;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#partBar{font-size:.62rem;color:var(--triml);}
+
+/* ── GUIDE SCREEN ── */
+#guideScreen{display:flex;flex-direction:column;background:var(--pg);}
+#seriesBar{flex:0 0 auto;display:flex;background:var(--livd);border-bottom:2px solid var(--trim);}
+.ser-tab{flex:1;padding:.55rem .5rem;color:var(--triml);border:none;background:transparent;font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-bottom:3px solid transparent;}
+.ser-tab.active{color:var(--pg);border-bottom-color:var(--triml);}
+#seasonBar{flex:0 0 auto;display:flex;overflow-x:auto;background:var(--liv);border-bottom:2px solid var(--trim);scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+#seasonBar::-webkit-scrollbar{display:none;}
+.ssn-tab{flex:0 0 auto;padding:.5rem .8rem;color:var(--triml);border:none;background:transparent;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+.ssn-tab.active{color:var(--pg);border-bottom-color:var(--trim);}
+#guideBody{flex:1 1 auto;overflow-y:auto;padding:.7rem;}
+.g-msg{text-align:center;padding:2rem 1rem;font-size:.85rem;line-height:1.6;opacity:.7;}
+.g-err{text-align:center;padding:1.5rem 1rem;color:var(--red);font-size:.82rem;line-height:1.6;}
+.ep-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;}
+@media(min-width:460px){.ep-grid{grid-template-columns:repeat(3,1fr);}}
+@media(min-width:680px){.ep-grid{grid-template-columns:repeat(4,1fr);}}
+.ep-card{background:#fff;border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.13);transition:transform .15s,box-shadow .15s;}
+.ep-card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.22);}
+.ep-thumb{position:relative;padding-bottom:56.25%;background:#111;}
+.ep-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.ep-bdg{position:absolute;bottom:.28rem;left:.28rem;background:rgba(13,11,8,.82);color:var(--pg);font-size:.58rem;font-weight:700;letter-spacing:.05em;padding:.12rem .35rem;border-radius:4px;}
+.ep-pts{position:absolute;bottom:.28rem;right:.28rem;background:var(--liv);color:var(--pg);font-size:.58rem;font-weight:700;padding:.12rem .3rem;border-radius:4px;}
+.ep-info{padding:.38rem .45rem .45rem;}
+.ep-title{font-size:.72rem;font-weight:700;color:var(--ink);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* ── OVERLAYS ── */
+.overlay{position:fixed;inset:0;background:rgba(13,11,8,.78);display:flex;align-items:center;justify-content:center;z-index:30;padding:1.1rem;}
+.ov-card{background:var(--pg);border:3px solid var(--trim);border-radius:10px;padding:1.25rem;max-width:23rem;width:100%;max-height:90vh;overflow-y:auto;}
+.ov-card h3{font-family:Georgia,serif;color:var(--liv);margin-bottom:.12rem;}
+.ov-note{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--trim);margin-bottom:.9rem;}
+.ov-card label{display:block;font-size:.78rem;font-weight:700;margin:.6rem 0 .22rem;}
+.ov-card input[type=text],.ov-card input[type=password]{width:100%;padding:.48rem .52rem;border:2px solid var(--liv);border-radius:6px;font-size:.88rem;}
+.ov-card input:focus-visible{outline:3px solid var(--liv);}
+.sub-note{font-size:.7rem;opacity:.62;line-height:1.4;margin-top:.18rem;}
+.themes{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.35rem;}
+.tswatch{width:2.2rem;height:2.2rem;border-radius:999px;border:3px solid transparent;cursor:pointer;padding:0;}
+.tswatch[aria-pressed=true]{border-color:var(--ink);}
+.btn-row{display:flex;gap:.55rem;margin-top:.95rem;}
+.btn-row button{flex:1;padding:.58rem;border-radius:7px;border:none;font-weight:700;cursor:pointer;font-size:.86rem;}
+.btn-p{background:var(--liv);color:var(--pg);}
+.btn-s{background:transparent;border:2px solid var(--liv)!important;color:var(--liv);}
+
+/* ── PIN ── */
+#pinOv .ov-card{text-align:center;max-width:17rem;}
+#pinDisp{font-family:monospace;font-size:2rem;letter-spacing:.55em;color:var(--liv);margin:.9rem 0;border-bottom:2px solid var(--trim);padding-bottom:.28rem;min-height:2.4rem;}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;}
+.pin-k{background:#fff;border:2px solid var(--trim);border-radius:8px;padding:.8rem;font-size:1.25rem;font-weight:700;color:var(--ink);cursor:pointer;line-height:1;}
+.pin-k:hover{background:var(--pg);}
+.pin-k.del{font-size:.9rem;color:var(--red);}
+#pinErr{color:var(--red);font-size:.78rem;margin-top:.45rem;min-height:1em;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand">
+      <span class="mk" aria-hidden="true">🚂</span>
+      <div>
+        <h1>Sodor Branch Line</h1>
+        <span class="sub" id="hdrSub">Children's Hours</span>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <button class="icon-btn" id="backBtn" aria-label="Back" style="display:none">←</button>
+      <button class="icon-btn" id="settBtn" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div id="main">
+
+    <!-- CHANNEL HOME -->
+    <div id="channelScreen" class="screen">
+      <div class="board">
+        <p class="eye">Platform 1 · Now boarding</p>
+        <h2>Model Trains</h2>
+        <p class="rt">Classic live-action miniature series</p>
+        <button class="btn-go" id="goModel">▶ All aboard</button>
+      </div>
+      <div class="board">
+        <p class="eye">Platform 2 · Now boarding</p>
+        <h2>CGI Series</h2>
+        <p class="rt">Computer-animated seasons</p>
+        <button class="btn-go" id="goCgi">▶ All aboard</button>
+      </div>
+      <p class="hint">Episodes run back-to-back and loop — no browsing, no suggestions, no extra taps needed.</p>
+      <button id="lockBtn">🔒 Episode guide</button>
+    </div>
+
+    <!-- PLAYER -->
+    <div id="playerScreen" class="screen hidden">
+      <div id="playerStage"><div id="playerHost"></div></div>
+      <div id="playerBar">
+        <div class="pb-row">
+          <span class="pill"><span class="dot">●</span><span id="liveLabel">On the line</span></span>
+          <div class="bar-acts">
+            <button id="switchBtn">⇄ Switch</button>
+            <button id="settBtn2">⚙</button>
+          </div>
+        </div>
+        <div id="nowBar">Starting up…</div>
+        <div id="partBar"></div>
+      </div>
+    </div>
+
+    <!-- GUIDE -->
+    <div id="guideScreen" class="screen hidden">
+      <div id="seriesBar">
+        <button class="ser-tab active" data-s="model">Model Trains</button>
+        <button class="ser-tab" data-s="cgi">CGI Series</button>
+        <button class="ser-tab" id="moviesSerTab" data-s="movies" style="display:none">Movies</button>
+      </div>
+      <div id="seasonBar"></div>
+      <div id="guideBody"><p class="g-msg">Loading…</p></div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- PIN OVERLAY -->
+  <div id="pinOv" class="overlay hidden" role="dialog" aria-modal="true" aria-label="PIN entry">
+    <div class="ov-card">
+      <h3>🔒 Episode Guide</h3>
+      <p class="ov-note">Enter 4-digit code</p>
+      <div id="pinDisp">____</div>
+      <div class="pin-pad">
+        <button class="pin-k" data-k="1">1</button>
+        <button class="pin-k" data-k="2">2</button>
+        <button class="pin-k" data-k="3">3</button>
+        <button class="pin-k" data-k="4">4</button>
+        <button class="pin-k" data-k="5">5</button>
+        <button class="pin-k" data-k="6">6</button>
+        <button class="pin-k" data-k="7">7</button>
+        <button class="pin-k" data-k="8">8</button>
+        <button class="pin-k" data-k="9">9</button>
+        <button class="pin-k del" data-k="cancel" style="grid-column:1">✕</button>
+        <button class="pin-k" data-k="0">0</button>
+        <button class="pin-k del" data-k="del">⌫</button>
+      </div>
+      <div id="pinErr"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS OVERLAY -->
+  <div id="settOv" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="ov-card">
+      <h3>Stationmaster's Office</h3>
+      <p class="ov-note">Grown-ups only</p>
+
+      <label for="sModel">Model Trains playlist</label>
+      <input type="text" id="sModel" placeholder="YouTube playlist link or ID"/>
+
+      <label for="sCgi">CGI Series playlist</label>
+      <input type="text" id="sCgi" placeholder="YouTube playlist link or ID"/>
+
+      <label for="sMovies">Movies / Specials playlist <span style="font-weight:400;opacity:.65">(optional)</span></label>
+      <input type="text" id="sMovies" placeholder="YouTube playlist link or ID"/>
+
+      <label for="sKey">YouTube API Key <span style="font-weight:400;opacity:.65">(for Episode Guide)</span></label>
+      <input type="password" id="sKey" placeholder="AIzaSy…" autocomplete="off"/>
+      <p class="sub-note">Free key from <strong>console.cloud.google.com</strong> → enable "YouTube Data API v3". Only needed for the Episode Guide.</p>
+
+      <label for="sPin">Change PIN <span style="font-weight:400;opacity:.65">(4 digits, default: 2008)</span></label>
+      <input type="password" id="sPin" placeholder="Leave blank to keep current" maxlength="4" autocomplete="off"/>
+
+      <label>Engine colour</label>
+      <div class="themes" id="themeRow"></div>
+
+      <div class="btn-row">
+        <button class="btn-p" id="applySett">Save &amp; apply</button>
+        <button class="btn-s" id="closeSett">Close</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+(function(){
+'use strict';
+
+// ── THEMES ──────────────────────────────────────────────────────────────────
+var TH = {
+  heritage:{n:'Heritage Green',  l:'#1f4d3d',d:'#142f26',c:'#a8322d'},
+  blue:    {n:'Thomas Blue',     l:'#1e4d8c',d:'#123059',c:'#a8322d'},
+  red:     {n:'James Red',       l:'#8c2f2f',d:'#5c1e1e',c:'#b8863b'},
+  green:   {n:'Percy Green',     l:'#2d6e3e',d:'#1b4426',c:'#a8322d'},
+  gordon:  {n:'Gordon Express',  l:'#1e3d6e',d:'#112340',c:'#d8ad6d'},
+  amber:   {n:'Edward Amber',    l:'#8a4a17',d:'#5c3110',c:'#a8322d'}
+};
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+var S = {
+  theme:'heritage', pin:'2008',
+  playlists:{ model:'PLNOjETJHPEwqYlZBa4tMHDeQq0VbiIVL3', cgi:'PL9tIPab91ZeX2oZRf9P0s7yoPi6DKstbJ', movies:'' },
+  apiKey:'',
+  currentLine:null,
+  guideSeries:'model',
+  guideCache:{},   // series -> grouped episodes
+  activeEp:null,   // { parts, partIdx, name }
+  ytReady:false,
+  ytPlayer:null,
+  ytPending:null,
+  pinBuf:''
+};
+
+// ── ELEMENTS ─────────────────────────────────────────────────────────────────
+var E={};
+['channelScreen','playerScreen','guideScreen',
+ 'playerHost','playerBar','liveLabel','nowBar','partBar',
+ 'seasonBar','guideBody','seriesBar',
+ 'backBtn','settBtn','settBtn2',
+ 'pinOv','pinDisp','pinErr',
+ 'settOv','sModel','sCgi','sMovies','sKey','sPin','themeRow',
+ 'goModel','goCgi','lockBtn','switchBtn','hdrSub','moviesSerTab',
+ 'applySett','closeSett'
+].forEach(function(id){ E[id]=document.getElementById(id); });
+
+// ── ROOT CSS ─────────────────────────────────────────────────────────────────
+var root=document.documentElement;
+function applyTheme(k){
+  var t=TH[k]||TH.heritage; S.theme=k;
+  root.style.setProperty('--liv',t.l);
+  root.style.setProperty('--livd',t.d);
+  root.style.setProperty('--cta',t.c);
+  var m=document.getElementById('metaTheme');
+  if(m) m.content=t.l;
+  document.querySelectorAll('.tswatch').forEach(function(b){
+    b.setAttribute('aria-pressed',b.dataset.t===k?'true':'false');
+  });
+}
+function buildSwatches(){
+  Object.keys(TH).forEach(function(k){
+    var t=TH[k],b=document.createElement('button');
+    b.type='button'; b.className='tswatch';
+    b.style.background=t.l; b.dataset.t=k;
+    b.title=t.n; b.setAttribute('aria-label',t.n);
+    b.setAttribute('aria-pressed',k===S.theme?'true':'false');
+    b.addEventListener('click',function(){applyTheme(k);});
+    E.themeRow.appendChild(b);
+  });
+}
+
+// ── SCREENS ──────────────────────────────────────────────────────────────────
+var SCREENS=[E.channelScreen,E.playerScreen,E.guideScreen];
+function showScreen(scr){
+  SCREENS.forEach(function(s){s.classList.toggle('hidden',s!==scr);});
+  E.backBtn.style.display=(scr!==E.channelScreen)?'':'none';
+  if(scr===E.channelScreen) E.hdrSub.textContent='Children\'s Hours';
+  if(scr===E.guideScreen)   E.hdrSub.textContent='Episode Guide';
+  if(scr===E.playerScreen)  E.hdrSub.textContent='Now Playing';
+}
+
+// ── TITLE PARSING ─────────────────────────────────────────────────────────────
+function parseTitleInfo(raw){
+  var t=raw||'';
+  var sm=t.match(/\bSeason\s*(\d+)\b/i)||t.match(/\bS(\d+)\s*E\d+\b/i);
+  var em=t.match(/\bEpisode\s*(\d+)\b/i)||t.match(/\bS\d+\s*E(\d+)\b/i)||t.match(/\bEp\.?\s*(\d+)\b/i);
+  var pm=t.match(/\bPart\s*([12])\b/i)||t.match(/\bPt\.?\s*([12])\b/i);
+  var sn=sm?parseInt(sm[1],10):null;
+  var ep=em?parseInt(em[1],10):null;
+  var pt=pm?parseInt(pm[1],10):null;
+  var nm=cleanName(t,sn,ep,pt);
+  var isSp=!sn&&!ep&&/\b(movie|special|adventure|mystery|feature|tales|day of)\b/i.test(t);
+  return{season:sn,ep:ep,part:pt,name:nm,isSpecial:isSp};
+}
+function cleanName(t,sn,ep,pt){
+  var s=t;
+  s=s.replace(/^Thomas\s*(?:&|and)\s*Friends\s*/i,'');
+  s=s.replace(/^The Complete Season\s*\d+\s*/i,'');
+  if(sn) s=s.replace(new RegExp('\\bSeason\\s*'+sn+'\\b','i'),'');
+  if(ep) s=s.replace(new RegExp('\\bEpisode\\s*'+ep+'\\b','i'),'');
+  s=s.replace(/\bS\d+\s*E\d+\b/gi,'');
+  if(pt) s=s.replace(new RegExp('\\bPart\\s*'+pt+'\\b','i'),'');
+  s=s.replace(/\bPt\.?\s*\d+\b/gi,'');
+  s=s.replace(/\b(?:US|UK|AU)\s+Dub\b/gi,'');
+  s=s.replace(/\b(?:HD|SD|HQ|RS|GC|4K|1080p|720p)\b/gi,'');
+  s=s.replace(/[-_|]+/g,' ').replace(/\s+/g,' ').trim();
+  return s||(ep?'Episode '+ep:'Unknown');
+}
+
+// ── EPISODE GROUPING ──────────────────────────────────────────────────────────
+function groupVideos(videos){
+  var map={},order=[];
+  videos.forEach(function(v){
+    var p=parseTitleInfo(v.title);
+    var key=p.season&&p.ep
+      ?'S'+p.season+'E'+p.ep
+      :'T_'+(p.name||v.videoId).toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,36);
+    if(!map[key]){
+      map[key]={key:key,season:p.season,ep:p.ep,name:p.name,isSpecial:p.isSpecial,parts:[]};
+      order.push(key);
+    }
+    var slot=p.part!=null?p.part-1:map[key].parts.length;
+    map[key].parts[slot]={videoId:v.videoId,thumb:v.thumb};
+  });
+  order.forEach(function(k){map[k].parts=map[k].parts.filter(Boolean);});
+  return order.map(function(k){return map[k];}).sort(function(a,b){
+    var sa=a.season||999,sb=b.season||999;
+    return sa!==sb?sa-sb:(a.ep||999)-(b.ep||999);
+  });
+}
+
+// ── YOUTUBE DATA API ──────────────────────────────────────────────────────────
+function fetchAll(pid,key,cb){
+  var items=[];
+  function pg(tok){
+    var url='https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50'
+      +'&playlistId='+encodeURIComponent(pid)+'&key='+encodeURIComponent(key)
+      +(tok?'&pageToken='+encodeURIComponent(tok):'');
+    fetch(url)
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.error){cb(null,d.error.message);return;}
+        (d.items||[]).forEach(function(it){
+          var sn=it.snippet;
+          if(!sn||!sn.resourceId||!sn.resourceId.videoId) return;
+          var vid=sn.resourceId.videoId;
+          var th=sn.thumbnails;
+          items.push({
+            videoId:vid, title:sn.title||'',
+            thumb:(th&&(th.medium||th.default))?((th.medium||th.default).url)
+              :('https://img.youtube.com/vi/'+vid+'/mqdefault.jpg')
+          });
+        });
+        if(d.nextPageToken) pg(d.nextPageToken);
+        else cb(items,null);
+      })
+      .catch(function(e){cb(null,e.message);});
+  }
+  pg(null);
+}
+
+// ── GUIDE UI ─────────────────────────────────────────────────────────────────
+function openGuide(){
+  showScreen(E.guideScreen);
+  E.moviesSerTab.style.display=S.playlists.movies?'':'none';
+  loadGuideSeries(S.guideSeries);
+}
+
+function loadGuideSeries(ser){
+  S.guideSeries=ser;
+  document.querySelectorAll('.ser-tab').forEach(function(b){
+    b.classList.toggle('active',b.dataset.s===ser);
+  });
+  if(S.guideCache[ser]){
+    renderGuide(S.guideCache[ser]);
+    return;
+  }
+  var pid=S.playlists[ser];
+  if(!pid){
+    E.seasonBar.innerHTML='';
+    E.guideBody.innerHTML='<p class="g-msg">No playlist set for this series.<br>Add one in ⚙ Settings.</p>';
+    return;
+  }
+  if(!S.apiKey){
+    E.seasonBar.innerHTML='';
+    E.guideBody.innerHTML='<p class="g-err">A free YouTube API Key is needed for the Episode Guide.<br>Add one in <b>⚙ Settings</b>.<br><br>Get one free at<br><b>console.cloud.google.com</b><br>then enable "YouTube Data API v3".</p>';
+    return;
+  }
+  E.seasonBar.innerHTML='';
+  E.guideBody.innerHTML='<p class="g-msg">🚂 Loading episodes…</p>';
+  fetchAll(pid,S.apiKey,function(videos,err){
+    if(err||!videos){
+      E.guideBody.innerHTML='<p class="g-err">Couldn\'t load episodes.<br>'+(err||'Unknown error')+'</p>';
+      return;
+    }
+    var grouped=groupVideos(videos);
+    S.guideCache[ser]=grouped;
+    renderGuide(grouped);
+  });
+}
+
+function renderGuide(grouped){
+  var seasons={}, specials=[];
+  grouped.forEach(function(ep){
+    if(ep.isSpecial||!ep.season){specials.push(ep);return;}
+    var k='Season '+ep.season;
+    if(!seasons[k]) seasons[k]=[];
+    seasons[k].push(ep);
+  });
+  var tabs=Object.keys(seasons).sort(function(a,b){
+    return parseInt(a.replace('Season ',''),10)-parseInt(b.replace('Season ',''),10);
+  });
+  if(specials.length) tabs.push('Movies & Specials');
+
+  E.seasonBar.innerHTML='';
+  tabs.forEach(function(tab,i){
+    var b=document.createElement('button');
+    b.className='ssn-tab'+(i===0?' active':'');
+    b.textContent=tab;
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.ssn-tab').forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active');
+      renderGrid(tab==='Movies & Specials'?specials:seasons[tab]);
+    });
+    E.seasonBar.appendChild(b);
+  });
+
+  if(tabs.length){
+    var first=tabs[0];
+    renderGrid(first==='Movies & Specials'?specials:seasons[first]);
+  } else {
+    E.guideBody.innerHTML='<p class="g-msg">No episodes found. Check the playlist ID and try again.</p>';
+  }
+}
+
+function renderGrid(eps){
+  if(!eps||!eps.length){E.guideBody.innerHTML='<p class="g-msg">Nothing here yet.</p>';return;}
+  var grid=document.createElement('div');
+  grid.className='ep-grid';
+  eps.forEach(function(ep){
+    var fp=ep.parts[0]||{};
+    var thumb=fp.thumb||('https://img.youtube.com/vi/'+(fp.videoId||'')+'/mqdefault.jpg');
+    var badge=ep.season&&ep.ep?'S'+ep.season+'E'+ep.ep:'';
+    var card=document.createElement('div');
+    card.className='ep-card';
+    card.innerHTML=
+      '<div class="ep-thumb">'+
+        '<img src="'+h(thumb)+'" alt="" loading="lazy"/>'+
+        (badge?'<span class="ep-bdg">'+h(badge)+'</span>':'')+
+        (ep.parts.length>1?'<span class="ep-pts">'+ep.parts.length+' parts</span>':'')+
+      '</div>'+
+      '<div class="ep-info"><div class="ep-title">'+h(ep.name||'Unknown')+'</div></div>';
+    card.addEventListener('click',function(){playEpisode(ep);});
+    grid.appendChild(card);
+  });
+  E.guideBody.innerHTML='';
+  E.guideBody.appendChild(grid);
+}
+
+// ── YOUTUBE PLAYER ────────────────────────────────────────────────────────────
+function loadYTApi(){
+  if(document.getElementById('yt-api')) return;
+  var s=document.createElement('script');
+  s.id='yt-api'; s.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+window.onYouTubeIframeAPIReady=function(){
+  S.ytReady=true;
+  if(S.ytPending){var fn=S.ytPending;S.ytPending=null;fn();}
+};
+
+function ensureHost(){
+  if(!document.getElementById('yt-div')){
+    var d=document.createElement('div');
+    d.id='yt-div';
+    d.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+    E.playerHost.innerHTML='';
+    E.playerHost.appendChild(d);
+  }
+}
+
+// Channel mode
+function startChannel(line){
+  S.currentLine=line; S.activeEp=null;
+  var pid=S.playlists[line]; if(!pid) return;
+  E.liveLabel.textContent='On the line — '+(line==='model'?'Model Trains':'CGI Series');
+  showScreen(E.playerScreen);
+  ensureHost();
+  var go=function(){
+    if(S.ytPlayer&&typeof S.ytPlayer.loadPlaylist==='function'){
+      S.ytPlayer.loadPlaylist({list:pid,listType:'playlist',index:0});
+      try{S.ytPlayer.setLoop(true);}catch(e){}
+      return;
+    }
+    S.ytPlayer=new YT.Player('yt-div',{
+      playerVars:{listType:'playlist',list:pid,autoplay:1,rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:1},
+      events:{
+        onReady:function(){try{S.ytPlayer.setLoop(true);}catch(e){}updateNow();},
+        onStateChange:function(e){if(e.data===1)updateNow();},
+        onError:function(e){if(e.data===101||e.data===150){try{S.ytPlayer.nextVideo();}catch(x){}}}
+      }
+    });
+  };
+  S.ytReady?go():(S.ytPending=go,loadYTApi());
+}
+
+// Episode queue mode
+function playEpisode(ep){
+  if(!ep||!ep.parts.length) return;
+  S.activeEp={parts:ep.parts,partIdx:0,name:ep.name};
+  E.liveLabel.textContent='Episode Guide';
+  showScreen(E.playerScreen);
+  updatePartBar();
+  ensureHost();
+  var go=function(){loadPart(0);};
+  S.ytReady?go():(S.ytPending=go,loadYTApi());
+}
+function loadPart(idx){
+  var q=S.activeEp; if(!q||idx>=q.parts.length) return;
+  q.partIdx=idx;
+  updatePartBar();
+  var vid=q.parts[idx].videoId;
+  if(S.ytPlayer&&typeof S.ytPlayer.loadVideoById==='function'){
+    S.ytPlayer.loadVideoById(vid); return;
+  }
+  S.ytPlayer=new YT.Player('yt-div',{
+    videoId:vid,
+    playerVars:{autoplay:1,rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,fs:1},
+    events:{
+      onStateChange:function(e){
+        if(e.data===0){
+          var nxt=S.activeEp.partIdx+1;
+          if(nxt<S.activeEp.parts.length) loadPart(nxt);
+        }
+        if(e.data===1) updateNow();
+      },
+      onError:function(e){if(e.data===101||e.data===150){try{S.ytPlayer.nextVideo();}catch(x){}}}
+    }
+  });
+}
+function updatePartBar(){
+  var q=S.activeEp;
+  if(!q){E.partBar.textContent='';return;}
+  E.nowBar.textContent=q.name||'Playing episode…';
+  E.partBar.textContent=q.parts.length>1
+    ?'Part '+(q.partIdx+1)+' of '+q.parts.length
+    :'';
+}
+function updateNow(){
+  if(S.activeEp) return; // handled by updatePartBar
+  if(!S.ytPlayer||typeof S.ytPlayer.getVideoData!=='function') return;
+  try{
+    var d=S.ytPlayer.getVideoData();
+    var title=d&&d.title?d.title:'';
+    var p=parseTitleInfo(title);
+    var prefix=p.season&&p.ep?'S'+p.season+'E'+p.ep+' — ':'';
+    E.nowBar.textContent=prefix+(p.name||title||'Now playing…');
+  }catch(e){E.nowBar.textContent='Now playing…';}
+}
+
+// ── PIN ───────────────────────────────────────────────────────────────────────
+function openPin(){
+  S.pinBuf=''; E.pinDisp.textContent='____'; E.pinErr.textContent='';
+  E.pinOv.classList.remove('hidden');
+}
+function closePin(){E.pinOv.classList.add('hidden');}
+function pinKey(k){
+  if(k==='cancel'){closePin();return;}
+  if(k==='del'){S.pinBuf=S.pinBuf.slice(0,-1);}
+  else if(S.pinBuf.length<4) S.pinBuf+=k;
+  E.pinDisp.textContent=S.pinBuf.replace(/./g,'●').padEnd(4,'_');
+  if(S.pinBuf.length===4){
+    if(S.pinBuf===S.pin){closePin();openGuide();}
+    else{E.pinErr.textContent='Wrong code — try again';S.pinBuf='';E.pinDisp.textContent='____';}
+  }
+}
+document.querySelectorAll('.pin-k').forEach(function(b){
+  b.addEventListener('click',function(){pinKey(b.dataset.k);});
+});
+
+// ── SETTINGS ─────────────────────────────────────────────────────────────────
+function pid(raw){
+  var v=(raw||'').trim(); if(!v) return '';
+  var t=/^https?:\/\//i.test(v)?v:'https://'+v;
+  try{var u=new URL(t),l=u.searchParams.get('list');if(l)return l;}catch(e){}
+  return v;
+}
+function openSettings(){
+  E.sModel.value=S.playlists.model; E.sCgi.value=S.playlists.cgi;
+  E.sMovies.value=S.playlists.movies; E.sKey.value=S.apiKey; E.sPin.value='';
+  E.settOv.classList.remove('hidden');
+}
+function closeSettings(){E.settOv.classList.add('hidden');}
+E.applySett.addEventListener('click',function(){
+  var m=pid(E.sModel.value),c=pid(E.sCgi.value),mv=pid(E.sMovies.value);
+  if(m) S.playlists.model=m;
+  if(c) S.playlists.cgi=c;
+  S.playlists.movies=mv;
+  var k=E.sKey.value.trim(); if(k) S.apiKey=k;
+  var np=E.sPin.value.trim(); if(np&&/^\d{4}$/.test(np)) S.pin=np;
+  S.guideCache={}; // clear cache so new playlists reload
+  E.moviesSerTab.style.display=S.playlists.movies?'':'none';
+  closeSettings();
+  if(S.currentLine&&!E.playerScreen.classList.contains('hidden')) startChannel(S.currentLine);
+});
+E.closeSett.addEventListener('click',closeSettings);
+E.settBtn.addEventListener('click',openSettings);
+E.settBtn2.addEventListener('click',openSettings);
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+E.goModel.addEventListener('click',function(){startChannel('model');});
+E.goCgi.addEventListener('click',function(){startChannel('cgi');});
+E.lockBtn.addEventListener('click',openPin);
+E.switchBtn.addEventListener('click',function(){S.currentLine=null;S.activeEp=null;showScreen(E.channelScreen);});
+E.backBtn.addEventListener('click',function(){
+  if(!E.playerScreen.classList.contains('hidden')&&S.activeEp){
+    S.activeEp=null; showScreen(E.guideScreen); return;
+  }
+  if(!E.guideScreen.classList.contains('hidden')){
+    showScreen(E.channelScreen); return;
+  }
+  showScreen(E.channelScreen);
+});
+document.querySelectorAll('.ser-tab').forEach(function(b){
+  b.addEventListener('click',function(){loadGuideSeries(b.dataset.s);});
+});
+
+// ── UTIL ─────────────────────────────────────────────────────────────────────
+function h(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildSwatches(); applyTheme('heritage');
+showScreen(E.channelScreen);
+loadYTApi();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Sodor Branch Line",
+  "short_name": "Sodor",
+  "description": "Thomas & Friends — distraction-free children's TV channel",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1e7d0",
+  "theme_color": "#1f4d3d",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%231f4d3d'/><text y='140' font-size='130' text-anchor='middle' x='96'>🚂</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
